@@ -1,0 +1,3 @@
+kwrsemu
+
+I try to emulate a RISC-V hardware platform in software capable of running a minimal Linux kernel.
