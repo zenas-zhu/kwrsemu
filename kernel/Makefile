@@ -5,6 +5,10 @@ KERNEL_TARBALL_SHA256SUM = 094977eb62c20e3d1939fe81a92958a1f987f339446e532fa8696
 KERNEL_WORKDIR = linux-7.0.10
 KERNEL_IMAGE = $(KERNEL_WORKDIR)/arch/riscv/boot/Image
 
+ARCH = riscv
+CROSS_COMPILE=riscv32-unknown-linux-gnu-
+export ARCH CROSS_COMPILE
+
 .PHONY : all clean
 
 all : $(KERNEL_IMAGE)
@@ -13,13 +17,11 @@ clean :
 	$(MAKE) -C $(KERNEL_WORKDIR) mrproper
 
 $(KERNEL_IMAGE) : $(KERNEL_WORKDIR)/.config | $(KERNEL_WORKDIR)
-	$(MAKE) -C $(KERNEL_WORKDIR) ARCH=riscv CROSS_COMPILE=riscv32-unknown-linux-gnu-
+	$(MAKE) -C $(KERNEL_WORKDIR)
 
-$(KERNEL_WORKDIR)/.config : kernel-merge.config | $(KERNEL_WORKDIR)
-	$(MAKE) -C $(KERNEL_WORKDIR) ARCH=riscv CROSS_COMPILE=riscv32-unknown-linux-gnu- mrproper
-	$(MAKE) -C $(KERNEL_WORKDIR) ARCH=riscv CROSS_COMPILE=riscv32-unknown-linux-gnu- tinyconfig
-	$(MAKE) -C $(KERNEL_WORKDIR) ARCH=riscv CROSS_COMPILE=riscv32-unknown-linux-gnu- 32-bit.config
-	cd $(KERNEL_WORKDIR) ; ARCH=riscv CROSS_COMPILE=riscv32-unknown-linux-gnu- scripts/kconfig/merge_config.sh -Q .config ../kernel-merge.config
+$(KERNEL_WORKDIR)/.config : kernel.config | $(KERNEL_WORKDIR)
+	$(MAKE) -C $(KERNEL_WORKDIR) mrproper
+	cp $^ $@
 
 $(KERNEL_WORKDIR) : $(KERNEL_TARBALL)
 	tar xJf $(KERNEL_TARBALL)
