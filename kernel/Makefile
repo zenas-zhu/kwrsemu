@@ -9,12 +9,18 @@ ARCH = riscv
 CROSS_COMPILE=riscv32-unknown-linux-gnu-
 export ARCH CROSS_COMPILE
 
-.PHONY : all clean
+.PHONY : all clean simulate menuconfig
 
 all : $(KERNEL_IMAGE)
 
 clean :
 	$(MAKE) -C $(KERNEL_WORKDIR) mrproper
+
+simulate : $(KERNEL_IMAGE)
+	qemu-system-riscv32 -M virt -kernel $(KERNEL_IMAGE) -display none -serial stdio
+
+menuconfig : | $(KERNEL_WORKDIR)
+	$(MAKE) -C $(KERNEL_WORKDIR) menuconfig
 
 $(KERNEL_IMAGE) : $(KERNEL_WORKDIR)/.config | $(KERNEL_WORKDIR)
 	$(MAKE) -C $(KERNEL_WORKDIR)
