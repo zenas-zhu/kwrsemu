@@ -4,10 +4,6 @@ in
 pkgs.mkShell {
 	packages = [
 
-		# C compilers
-		pkgs.pkgsCross.riscv32-embedded.buildPackages.gcc
-		pkgs.pkgsCross.riscv32.buildPackages.gcc
-
 		# kernel config and build
 		pkgs.bc
 		pkgs.bison
